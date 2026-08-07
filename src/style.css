@@ -1,0 +1,937 @@
+:root {
+  --candy-pink: #ff6fa5;
+  --candy-blue: #4a9fff;
+  --candy-yellow: #ffd23f;
+  --candy-green: #4acf6a;
+  --ink: #3a2e4a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #1a1626;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 高于触屏控件(15)，保证重开按钮可点；HUD 本身 pointer-events:none，不挡触屏摇杆 */
+  z-index: 18;
+}
+
+.hud-top-left {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bar {
+  width: 220px;
+  height: 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+.bar > .fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.1s linear;
+}
+
+.bar > .label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.hp-fill { background: linear-gradient(90deg, #ff5a5a, #ff8a5a); }
+.ap-fill { background: linear-gradient(90deg, #3fa7ff, #7ad0ff); }
+.en-fill { background: linear-gradient(90deg, #ffd23f, #ffb03f); }
+
+.bar.hidden {
+  display: none;
+}
+
+.energy-bar {
+  height: 10px;
+}
+
+.hud-bottom-left {
+  position: absolute;
+  left: 12px;
+  bottom: 16px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 10px 14px;
+  border-radius: 10px;
+  line-height: 1.7;
+  max-width: 340px;
+}
+
+.inv-gear {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.inv-items {
+  font-size: 12px;
+  opacity: 0.92;
+}
+
+.inv-ammo {
+  font-size: 12px;
+  opacity: 0.92;
+  color: #ffe9a8;
+  min-height: 14px;
+}
+
+.inv-ammo b {
+  color: #fff;
+}
+
+.using-hint {
+  font-size: 13px;
+  color: var(--candy-yellow);
+  min-height: 16px;
+}
+
+/* ---------- 触摸控制 ---------- */
+#touch-controls {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  display: none;
+}
+
+#touch-controls .tz {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-action: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch-controls .tz-move {
+  width: 55%;
+  right: auto;
+}
+
+#touch-controls .tz-aim {
+  left: 55%;
+}
+
+#touch-controls .joy {
+  position: fixed;
+  display: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#touch-controls .joy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  transform: translate(-50%, -50%);
+}
+
+#touch-controls .t-btn {
+  position: fixed;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-direction: column;
+  gap: 0;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#touch-controls .t-fire {
+  right: 22px;
+  bottom: 26px;
+  width: 88px;
+  height: 88px;
+  background: rgba(255, 90, 90, 0.35);
+  border-color: rgba(255, 160, 160, 0.7);
+  box-shadow: 0 0 18px rgba(255, 90, 90, 0.4);
+}
+
+#touch-controls .t-fire:active {
+  background: rgba(255, 90, 90, 0.6);
+}
+
+#touch-controls .t-cap {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#touch-controls .t-ads {
+  right: 26px;
+  bottom: 128px;
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+}
+
+#touch-controls .t-crouch {
+  right: 26px;
+  bottom: 196px;
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+  background: rgba(74, 207, 106, 0.22);
+  border-color: rgba(140, 220, 160, 0.55);
+}
+
+#touch-controls .t-crouch.on {
+  background: rgba(74, 207, 106, 0.45);
+  border-color: #4acf6a;
+}
+
+#touch-controls .t-switch {
+  right: 122px;
+  bottom: 36px;
+  width: 62px;
+  height: 62px;
+  font-size: 24px;
+  background: rgba(74, 159, 255, 0.22);
+  border-color: rgba(140, 200, 255, 0.55);
+}
+
+#touch-controls .t-vehicle {
+  right: 200px;
+  bottom: 40px;
+  width: 62px;
+  height: 62px;
+  font-size: 24px;
+  background: rgba(255, 176, 74, 0.22);
+  border-color: rgba(255, 200, 120, 0.55);
+}
+
+#touch-controls .t-ads.on {
+  background: rgba(74, 159, 255, 0.45);
+  border-color: #4a9fff;
+}
+
+#touch-controls .t-items {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#touch-controls .t-item {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-action: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch-controls .t-item:active {
+  background: rgba(255, 210, 63, 0.4);
+}
+
+/* 触屏下 HUD 避让虚拟按钮 */
+body.touch .hud-bottom-right {
+  bottom: 132px;
+}
+
+body.touch .hud-bottom-left {
+  bottom: 132px;
+}
+
+body.touch #game {
+  cursor: default;
+}
+
+.hud-bottom-right {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  text-align: right;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.weapon-name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ammo-count {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.reload-hint {
+  font-size: 12px;
+  color: #ffd23f;
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.attach-line {
+  font-size: 12px;
+  color: #b8e6ff;
+  margin-top: 4px;
+  min-height: 16px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+.airdrop-timer {
+  font-size: 12px;
+  color: #ffd23f;
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.kills-top-right {
+  position: absolute;
+  top: 12px;
+  right: 196px; /* 让位给右上角小地图 */
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.minimap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  background: #5aa84d;
+  pointer-events: none;
+}
+
+.zone-timer {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.poison-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 45%, rgba(160, 80, 220, 0.55));
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.poison-vignette.show {
+  opacity: 1;
+  animation: poisonPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes poisonPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+
+.hud-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--candy-yellow);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  opacity: 0;
+}
+
+.hud-center.show {
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+.damage-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, transparent 40%, rgba(255, 0, 0, 0.55));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.damage-flash.show {
+  animation: flash 0.35s ease-out;
+}
+
+@keyframes flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- 通用遮罩 ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #3a2e4a, #1a1626 80%);
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.panel {
+  text-align: center;
+  max-width: 640px;
+  padding: 32px;
+  /* 小屏可滚动，避免底部按钮被裁掉 */
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+body.touch .panel {
+  padding: 20px 12px;
+}
+
+body.touch .title {
+  font-size: 40px;
+}
+
+body.touch .kid-card {
+  padding: 10px 6px;
+}
+
+body.touch .kid-card .dot {
+  width: 34px;
+  height: 34px;
+}
+
+body.touch .controls {
+  font-size: 12px;
+}
+
+body.touch .btn {
+  padding: 12px 26px;
+  font-size: 17px;
+}
+
+.title {
+  font-size: 56px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--candy-pink), var(--candy-yellow), var(--candy-blue), var(--candy-green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  letter-spacing: 4px;
+}
+
+.subtitle {
+  margin-top: 8px;
+  color: #cfc3e6;
+  font-size: 16px;
+}
+
+.kid-cards {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 28px 0;
+}
+
+.kid-card {
+  flex: 1;
+  max-width: 170px;
+  border-radius: 16px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.kid-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.kid-card.selected {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--candy-yellow);
+  box-shadow: 0 0 18px rgba(255, 210, 63, 0.35);
+}
+
+.kid-card .pick-tag {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--candy-yellow);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.kid-card.selected .pick-tag {
+  opacity: 1;
+}
+
+.kid-card .dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  margin: 0 auto 8px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.kid-card .kname {
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.kid-card .kstat {
+  font-size: 12px;
+  color: #cfc3e6;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.btn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 14px 44px;
+  border: none;
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(90deg, var(--candy-pink), #ff8a5a);
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 111, 165, 0.4);
+  transition: transform 0.12s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.btn.hidden {
+  display: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.hud-restart {
+  margin-top: 6px;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-restart:active {
+  background: rgba(255, 210, 63, 0.35);
+}
+
+.controls {
+  margin-top: 16px;
+  color: #9a8eb3;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* ---------- 联机面板 ---------- */
+#online-panel {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+}
+
+#online-panel.hidden {
+  display: none;
+}
+
+.online-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+
+#online-panel input {
+  flex: 1;
+  min-width: 90px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+}
+
+.mini-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--candy-blue), #6a9fff);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mini-btn:active {
+  transform: scale(0.96);
+}
+
+.kid-mini {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  min-width: 56px;
+}
+
+.kid-mini.selected {
+  background: rgba(255, 210, 63, 0.3);
+  border-color: var(--candy-yellow);
+  color: var(--candy-yellow);
+}
+
+.net-status {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #ffe9a8;
+  min-height: 18px;
+  line-height: 1.5;
+}
+
+.gameover-title {
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--candy-yellow);
+}
+
+.stats {
+  margin: 20px 0;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+.stats b {
+  color: var(--candy-yellow);
+}
+
+/* ================= 移动端优化（小屏竖屏） =================
+   触屏/窄屏：拉远视野（见 camera.scale）+ 紧凑 HUD + 缩小触屏按钮 + 刘海安全区 */
+@media (max-width: 640px) {
+  /* 顶部：血条紧凑，倒计时挪到血条下方，小地图右上角，击杀/空投在小地图下方 */
+  .hud-top-left {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    gap: 4px;
+  }
+  .hud-top-left .bar {
+    width: 128px;
+    height: 14px;
+  }
+  .hud-top-left .bar > .label {
+    font-size: 10px;
+  }
+  .zone-timer {
+    top: calc(70px + env(safe-area-inset-top, 0px));
+    left: 8px;
+    transform: none;
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  .minimap {
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    width: 128px;
+    height: 128px;
+    border-radius: 8px;
+  }
+  .kills-top-right {
+    top: calc(140px + env(safe-area-inset-top, 0px));
+    right: 8px;
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+
+  /* 武器信息挪到左上（血条/倒计时下方），把整个底部让给触屏按钮 */
+  body.touch .hud-bottom-right {
+    top: calc(100px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 8px;
+    right: auto;
+    text-align: left;
+  }
+  .weapon-name { font-size: 16px; }
+  .ammo-count { font-size: 12px; }
+  .attach-line,
+  .reload-hint,
+  .airdrop-timer { font-size: 11px; }
+
+  /* 底部信息栏：只占左侧，不挡右侧按钮列；竖屏空间有限，隐藏最长的弹药明细行 */
+  body.touch .hud-bottom-left {
+    left: 8px;
+    right: auto;
+    bottom: 116px;
+    max-width: 180px;
+    padding: 6px 10px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  body.touch .hud-bottom-left .inv-ammo {
+    display: none;
+  }
+
+  /* 居中提示小一点 */
+  .hud-center { font-size: 24px; }
+
+  /* 触屏按钮：右侧两列（开火/开镜/蹲伏竖排 + 切枪/上车） + 物品条抬高 */
+  #touch-controls .t-btn { width: 56px; height: 56px; font-size: 22px; }
+  #touch-controls .t-fire {
+    width: 70px;
+    height: 70px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  #touch-controls .t-ads {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    font-size: 18px;
+  }
+  #touch-controls .t-crouch {
+    width: 44px;
+    height: 44px;
+    right: 12px;
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+    font-size: 18px;
+  }
+  #touch-controls .t-switch {
+    width: 48px;
+    height: 48px;
+    right: 84px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    font-size: 20px;
+  }
+  #touch-controls .t-vehicle {
+    width: 44px;
+    height: 44px;
+    right: 84px;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    font-size: 20px;
+  }
+  #touch-controls .t-items {
+    bottom: calc(196px + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+  }
+  #touch-controls .t-item {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  /* 菜单面板进一步压缩 */
+  .subtitle { font-size: 13px; }
+  .controls { font-size: 11px; }
+  .gameover-title { font-size: 40px; }
+}
+
+/* ================= 横屏手机 / 矮窗口 =================
+   宽度大但高度矮：横向铺开紧凑 HUD，触屏按钮缩小到不挤压垂直空间 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-top-left .bar { width: 120px; height: 12px; }
+  .hud-top-left .bar > .label { font-size: 9px; }
+  .zone-timer { font-size: 11px; padding: 3px 9px; top: 8px; }
+  .minimap { width: 104px; height: 104px; border-radius: 6px; }
+  .kills-top-right { top: 116px; font-size: 11px; padding: 3px 7px; }
+
+  /* 武器信息同样挪左上，底部让给按钮 */
+  body.touch .hud-bottom-right {
+    top: calc(90px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    left: 8px;
+    right: auto;
+    text-align: left;
+  }
+  body.touch .hud-bottom-left {
+    left: 8px;
+    right: auto;
+    bottom: 96px;
+    max-width: 300px;
+    padding: 5px 9px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .weapon-name { font-size: 15px; }
+
+  #touch-controls .t-btn { width: 50px; height: 50px; font-size: 20px; }
+  #touch-controls .t-fire {
+    width: 60px;
+    height: 60px;
+    right: 10px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  #touch-controls .t-ads {
+    width: 40px;
+    height: 40px;
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    font-size: 16px;
+  }
+  #touch-controls .t-crouch {
+    width: 40px;
+    height: 40px;
+    right: 10px;
+    bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+    font-size: 16px;
+  }
+  #touch-controls .t-switch {
+    width: 42px;
+    height: 42px;
+    right: 78px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    font-size: 18px;
+  }
+  #touch-controls .t-vehicle {
+    width: 42px;
+    height: 42px;
+    right: 128px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    font-size: 18px;
+  }
+  #touch-controls .t-items {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 5px;
+  }
+  #touch-controls .t-item {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+}

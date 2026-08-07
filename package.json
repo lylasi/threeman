@@ -1,0 +1,20 @@
+{
+  "name": "threeman",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "三个小孩的战斗 — 1v1v1 俯视 2D 射击游戏",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "server": "node server/index.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vite": "^5.4.0"
+  },
+  "dependencies": {
+    "ws": "^8.21.1"
+  }
+}
